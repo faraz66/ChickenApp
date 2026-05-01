@@ -1,0 +1,216 @@
+{
+  "theme": "LIGHT",
+  "archetype": "Organic & Earthy (1)",
+  "colors": {
+    "primary": {
+      "DEFAULT": "#D85A30",
+      "light": "#E57C58",
+      "dark": "#A64220",
+      "foreground": "#FFFFFF"
+    },
+    "background": {
+      "DEFAULT": "#FAF6F0",
+      "paper": "#FFFFFF",
+      "subtle": "#F2EBE1"
+    },
+    "accent": {
+      "DEFAULT": "#F4B942",
+      "light": "#F7D17D",
+      "dark": "#D99A29",
+      "foreground": "#4A330F"
+    },
+    "neutral": {
+      "900": "#2E241F",
+      "800": "#4A3E38",
+      "700": "#6B5C55",
+      "500": "#A39791",
+      "300": "#D6CEC8",
+      "200": "#EBE4DE",
+      "100": "#F5EFEA"
+    },
+    "status": {
+      "success": "#2D8A56",
+      "fresh": "#34A853",
+      "warning": "#E89B1A",
+      "error": "#D33F3F"
+    }
+  },
+  "typography": {
+    "fontFamily": {
+      "heading": "Sora, sans-serif",
+      "body": "Nunito, sans-serif"
+    },
+    "scale": {
+      "h1": { "fontSize": 32, "lineHeight": 40, "fontFamily": "Sora", "fontWeight": "700", "tracking": -1 },
+      "h2": { "fontSize": 24, "lineHeight": 32, "fontFamily": "Sora", "fontWeight": "700", "tracking": -0.5 },
+      "h3": { "fontSize": 20, "lineHeight": 28, "fontFamily": "Sora", "fontWeight": "600" },
+      "bodyLarge": { "fontSize": 18, "lineHeight": 26, "fontFamily": "Nunito", "fontWeight": "500" },
+      "body": { "fontSize": 16, "lineHeight": 24, "fontFamily": "Nunito", "fontWeight": "400" },
+      "bodySmall": { "fontSize": 14, "lineHeight": 20, "fontFamily": "Nunito", "fontWeight": "400" },
+      "label": { "fontSize": 12, "lineHeight": 16, "fontFamily": "Sora", "fontWeight": "600", "tracking": 0.5, "textTransform": "uppercase" }
+    }
+  },
+  "spacing": {
+    "1": 4,
+    "2": 8,
+    "3": 12,
+    "4": 16,
+    "6": 24,
+    "8": 32,
+    "12": 48,
+    "16": 64
+  },
+  "radii": {
+    "sm": 8,
+    "md": 12,
+    "lg": 16,
+    "xl": 24,
+    "full": 9999
+  },
+  "shadows": {
+    "sm": "0px 2px 4px rgba(46, 36, 31, 0.05)",
+    "md": "0px 4px 12px rgba(46, 36, 31, 0.08)",
+    "lg": "0px 12px 24px rgba(46, 36, 31, 0.12)"
+  },
+  "iconography": {
+    "library": "@expo/vector-icons/MaterialCommunityIcons",
+    "mapping": {
+      "Whole Bird": "food-turkey",
+      "Legs": "food-drumstick",
+      "Breasts": "food-steak",
+      "Mince": "bowl-mix",
+      "Liver": "heart-outline",
+      "FSSAI Badge": "shield-check-outline",
+      "Freshness Badge": "leaf",
+      "Cart": "basket-outline",
+      "Profile": "account-outline",
+      "Home": "home-outline",
+      "Support": "whatsapp"
+    }
+  },
+  "components": {
+    "buttons": {
+      "primary": {
+        "backgroundColor": "colors.primary.DEFAULT",
+        "borderRadius": "radii.xl",
+        "paddingVertical": "spacing.4",
+        "paddingHorizontal": "spacing.6",
+        "alignItems": "center",
+        "justifyContent": "center"
+      },
+      "secondary": {
+        "backgroundColor": "colors.background.DEFAULT",
+        "borderWidth": 1,
+        "borderColor": "colors.primary.DEFAULT",
+        "borderRadius": "radii.xl",
+        "paddingVertical": "spacing.4"
+      }
+    },
+    "cards": {
+      "product": {
+        "backgroundColor": "colors.background.paper",
+        "borderRadius": "radii.lg",
+        "padding": "spacing.4",
+        "shadow": "shadows.sm"
+      },
+      "categoryPill": {
+        "backgroundColor": "colors.background.paper",
+        "borderRadius": "radii.full",
+        "paddingVertical": "spacing.2",
+        "paddingHorizontal": "spacing.4",
+        "borderWidth": 1,
+        "borderColor": "colors.neutral.200"
+      }
+    },
+    "badges": {
+      "freshness": {
+        "backgroundColor": "colors.status.fresh",
+        "color": "colors.primary.foreground",
+        "paddingVertical": 4,
+        "paddingHorizontal": 8,
+        "borderRadius": "radii.sm",
+        "flexDirection": "row",
+        "alignItems": "center",
+        "gap": 4
+      }
+    }
+  },
+  "animations": {
+    "freshnessBadge": {
+      "type": "loop",
+      "effect": "subtle pulse scale (0.98 to 1.02)",
+      "duration": "2000ms"
+    },
+    "hapticFeedback": {
+      "action": "Add to Cart",
+      "type": "impactMedium"
+    },
+    "mapPin": {
+      "type": "bounce",
+      "effect": "vertical translation on delivery tracking pin",
+      "duration": "1000ms"
+    },
+    "skeletonLoaders": {
+      "type": "shimmer",
+      "baseColor": "colors.neutral.200",
+      "highlightColor": "colors.neutral.100"
+    }
+  },
+  "emptyStates": {
+    "approach": "Minimalist flat vector illustrations utilizing terracotta (#D85A30) and cream tones. Forms should be organic, soft, and friendly.",
+    "cart": "A woven shopping basket tilted slightly with a single abstract leaf floating above it, representing fresh but empty.",
+    "orders": "A classic Indian tiffin carrier (dabba) in terracotta outline, slightly open with steam lines, representing waiting for the next meal.",
+    "location": "A stylized map pin with a magnifying glass over it, in saffron and terracotta."
+  },
+  "screens": {
+    "Mobile": {
+      "Onboarding": {
+        "layout": "Vertical stack. Top 50% abstract warm geometric pattern or FSSAI trust badges. Bottom 50% bottom sheet style container. Mobile number input with +91 prefix. OTP input 4-digits. 'Locate Me' CTA with location permission prompt."
+      },
+      "Home": {
+        "layout": "Sticky header with location picker and Language Toggle (EN/HI). Scrolling content: 1. Deals Carousel (full width, generous padding). 2. Horizontal Scroll of Category Pills. 3. 'Fresh Today' Featured Shops (Bento-lite grid layout). 4. Vertical list of top-selling cuts.",
+        "features": ["Daily deals banner", "Category pills", "Featured shops"]
+      },
+      "ProductListing": {
+        "layout": "Sticky top filter bar (Cut, Weight, Price, Fresh Today toggle). 2-column masonry or grid for products. Product cards use vector icons (MaterialCommunityIcons), bold price per kg, and add-to-cart button.",
+        "features": ["Filters", "Sort", "Icon-based cards"]
+      },
+      "ProductDetail": {
+        "layout": "Hero area uses large vector illustration of the cut on a soft background circle. Title, FSSAI badge, and 'Freshness' pulsing badge. Weight selector pills (500g, 1kg, 2kg). Price calculator auto-updates. Butcher profile card. Floating bottom action bar for 'Add to Cart' with haptics."
+      },
+      "Cart": {
+        "layout": "Vertical list of items with +/- steppers. Coupon input field. Time slot selector (segmented control: 7-9 AM / 5-7 PM). Address summary card. Fixed bottom bar with Total amount and 'Pay via UPI / COD' CTA."
+      },
+      "OrderTracking": {
+        "layout": "Top 40% map view with animated bouncing pin. Bottom 60% swipeable bottom sheet showing Delivery Agent info (Avatar, Name, Call button), ETA countdown in large Sora font, and a vertical 4-step progress tracker (Packed -> Picked -> On way -> Delivered)."
+      },
+      "Profile": {
+        "layout": "Header with user info and Loyalty Coins balance. Vertical list menu: 'Past Orders' (with 1-click Reorder), 'Subscription Plan' (Weekly chicken deliveries), 'Support Chat' (WhatsApp link)."
+      }
+    },
+    "WebAdmin": {
+      "route": "/admin",
+      "framework": "Tailwind + Shadcn UI (React Native Web or Next.js route)",
+      "layout": "Side navigation (collapsible on mobile). Top app bar with global 'Daily Fresh Stock' master toggle. Main content area uses Card-based bento grid.",
+      "theme": "Light mode, utilizing the exact same Terracotta and Cream palette to maintain brand consistency. High contrast for readability.",
+      "screens": {
+        "Dashboard": "Earnings summary (KPI cards), Live Order Queue (Kanban style or detailed Table).",
+        "Inventory": "List view of cuts, toggles for In-stock/Out-of-stock, price adjustment inputs.",
+        "Components": "Use Shadcn Table, Switch (for stock toggle), Card (for KPI), Tabs (for order status filtering)."
+      }
+    }
+  },
+  "localization": {
+    "currency": "INR (₹)",
+    "language": ["English", "Hindi"],
+    "addressFormat": "Flat/House No., Building Name, Street/Locality, Landmark, Pincode"
+  },
+  "instructions_to_main_agent": [
+    "Strictly follow the color palette provided; use the Terracotta (#D85A30) as the primary CTA color and Saffron for highlighting.",
+    "Implement the app using React Native / Expo. Use @expo/vector-icons/MaterialCommunityIcons for all product representations.",
+    "DO NOT use generic raster images or photos for the products; stick to the vector icons defined.",
+    "For the bottom navigation, use a clean, label-less approach with active states highlighted in the primary color.",
+    "Ensure the web admin panel route is accessible via standard web patterns (using React Native Web or a distinct Next.js project sharing the same styling guidelines).",
+    "Apply 'data-testid' to all interactive elements for robust automated testing."
+  ]
+}
