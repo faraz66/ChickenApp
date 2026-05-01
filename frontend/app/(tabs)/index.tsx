@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import {
   View, Text, ScrollView, TouchableOpacity, StyleSheet, FlatList,
-  RefreshControl, Animated, Easing,
+  RefreshControl, Animated, Easing, Image,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
@@ -12,8 +12,8 @@ import { useAuth, useI18n, formatINR } from '../../src/store';
 
 type Banner = { id: string; title: string; subtitle: string; discount: string; bg_color: string; icon: string };
 type Category = { id: string; name_en: string; name_hi: string; icon: string };
-type Butcher = { id: string; name: string; area: string; rating: number; reviews_count: number; avatar_emoji: string; years: number };
-type Product = { id: string; name_en: string; name_hi: string; icon: string; price_per_kg: number; mrp_per_kg: number; rating: number; fresh_today: boolean; sold_today: number; butcher_id: string };
+type Butcher = { id: string; name: string; area: string; rating: number; reviews_count: number; avatar_emoji: string; years: number; image_url?: string };
+type Product = { id: string; name_en: string; name_hi: string; icon: string; image_url?: string; price_per_kg: number; mrp_per_kg: number; rating: number; fresh_today: boolean; sold_today: number; butcher_id: string };
 
 function FreshBadge() {
   const scale = useRef(new Animated.Value(1)).current;
@@ -72,6 +72,13 @@ export default function Home() {
           onPress={() => setLang(lang === 'en' ? 'hi' : 'en')}
         >
           <Text style={styles.langText}>{lang === 'en' ? 'हिं' : 'EN'}</Text>
+        </TouchableOpacity>
+        <TouchableOpacity
+          testID="account-btn"
+          style={styles.accountBtn}
+          onPress={() => router.push('/(tabs)/profile' as any)}
+        >
+          <MaterialCommunityIcons name="account" size={22} color={colors.primary} />
         </TouchableOpacity>
       </View>
 
@@ -136,7 +143,11 @@ export default function Home() {
           contentContainerStyle={{ paddingHorizontal: 16, gap: 12, paddingTop: 12 }}
           renderItem={({ item }) => (
             <View style={styles.shopCard}>
-              <View style={styles.shopAvatar}><Text style={{ fontSize: 28 }}>{item.avatar_emoji}</Text></View>
+              {item.image_url ? (
+                <Image source={{ uri: item.image_url }} style={styles.shopImg} />
+              ) : (
+                <View style={styles.shopAvatar}><Text style={{ fontSize: 28 }}>{item.avatar_emoji}</Text></View>
+              )}
               <Text style={styles.shopName} numberOfLines={1}>{item.name}</Text>
               <Text style={styles.shopArea}>{item.area}</Text>
               <View style={styles.shopRatingRow}>
@@ -163,7 +174,11 @@ export default function Home() {
               onPress={() => router.push({ pathname: '/product/[id]', params: { id: p.id } } as any)}
             >
               <View style={styles.prodIconWrap}>
-                <MaterialCommunityIcons name={p.icon as any} size={44} color={colors.primary} />
+                {p.image_url ? (
+                  <Image source={{ uri: p.image_url }} style={styles.prodImg} />
+                ) : (
+                  <MaterialCommunityIcons name={p.icon as any} size={44} color={colors.primary} />
+                )}
                 {p.fresh_today && (
                   <View style={{ position: 'absolute', top: 6, left: 6 }}><FreshBadge /></View>
                 )}
@@ -199,6 +214,7 @@ const styles = StyleSheet.create({
   locText: { color: colors.text, fontWeight: '700', flex: 1 },
   langBtn: { width: 44, height: 44, borderRadius: 22, backgroundColor: colors.bgPaper, borderWidth: 1, borderColor: colors.border, alignItems: 'center', justifyContent: 'center' },
   langText: { fontWeight: '800', color: colors.primary },
+  accountBtn: { width: 44, height: 44, borderRadius: 22, backgroundColor: colors.bgPaper, borderWidth: 1, borderColor: colors.border, alignItems: 'center', justifyContent: 'center' },
   banner: { width: 300, padding: 18, borderRadius: radii.lg, flexDirection: 'row', alignItems: 'center', overflow: 'hidden' },
   dealChip: { backgroundColor: '#FFFFFF33', paddingHorizontal: 10, paddingVertical: 4, borderRadius: 20, alignSelf: 'flex-start', marginBottom: 8 },
   dealChipText: { color: '#FFF', fontWeight: '800', fontSize: 11, letterSpacing: 0.5 },
@@ -212,13 +228,15 @@ const styles = StyleSheet.create({
   catText: { marginTop: 6, fontSize: 12, color: colors.text, fontWeight: '600', textAlign: 'center' },
   shopCard: { width: 140, backgroundColor: colors.bgPaper, padding: 12, borderRadius: radii.md, borderWidth: 1, borderColor: colors.border },
   shopAvatar: { width: 48, height: 48, borderRadius: 24, backgroundColor: colors.bgSubtle, alignItems: 'center', justifyContent: 'center', marginBottom: 8 },
+  shopImg: { width: '100%', height: 80, borderRadius: radii.sm, marginBottom: 8, backgroundColor: colors.bgSubtle },
   shopName: { fontWeight: '700', color: colors.text, fontSize: 13 },
   shopArea: { fontSize: 11, color: colors.textMuted, marginTop: 2 },
   shopRatingRow: { flexDirection: 'row', alignItems: 'center', gap: 4, marginTop: 6 },
   shopRating: { fontSize: 11, fontWeight: '700', color: colors.text },
   grid: { paddingHorizontal: 12, flexDirection: 'row', flexWrap: 'wrap' },
   prodCard: { width: '50%', padding: 4 },
-  prodIconWrap: { backgroundColor: colors.bgPaper, borderRadius: radii.md, padding: 14, alignItems: 'center', justifyContent: 'center', height: 120, borderWidth: 1, borderColor: colors.border, position: 'relative' },
+  prodIconWrap: { backgroundColor: colors.bgPaper, borderRadius: radii.md, padding: 14, alignItems: 'center', justifyContent: 'center', height: 120, borderWidth: 1, borderColor: colors.border, position: 'relative', overflow: 'hidden' },
+  prodImg: { width: '100%', height: '100%', borderRadius: radii.sm, position: 'absolute' },
   freshBadge: { flexDirection: 'row', alignItems: 'center', gap: 3, backgroundColor: colors.fresh, paddingHorizontal: 6, paddingVertical: 3, borderRadius: 6 },
   freshBadgeText: { color: '#FFF', fontSize: 9, fontWeight: '800', letterSpacing: 0.5 },
   fssaiChip: { position: 'absolute', bottom: 6, right: 6, flexDirection: 'row', alignItems: 'center', gap: 3, backgroundColor: '#E9F5EE', paddingHorizontal: 6, paddingVertical: 3, borderRadius: 6 },

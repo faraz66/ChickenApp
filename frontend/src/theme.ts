@@ -1,24 +1,37 @@
+// Color psychology for fresh meat delivery:
+// RED (#DC2626) — stimulates appetite, conveys boldness, urgency, energy (Zomato / Swiggy / KFC)
+// WHITE — cleanliness, hygiene, food-safety, FSSAI trust signal
+// GREEN (#16A34A) — freshness, organic, "live/fresh today"
+// AMBER (#F59E0B) — discount/deal badges (grabs attention without competing with primary)
+
 export const colors = {
-  primary: '#D85A30',
-  primaryLight: '#E57C58',
-  primaryDark: '#A64220',
+  primary: '#DC2626',         // Bold appetizing red
+  primaryLight: '#EF4444',    // Hover/active lift
+  primaryDark: '#991B1B',     // Pressed / dark accents
+  primarySoft: '#FEE2E2',     // Light-red wash backgrounds
   onPrimary: '#FFFFFF',
-  bg: '#FAF6F0',
+
+  bg: '#FFFFFF',              // Pure white — hygiene
   bgPaper: '#FFFFFF',
-  bgSubtle: '#F2EBE1',
-  accent: '#F4B942',
-  accentLight: '#F7D17D',
-  accentDark: '#D99A29',
-  onAccent: '#4A330F',
-  text: '#2E241F',
-  textMuted: '#6B5C55',
-  textSubtle: '#A39791',
-  border: '#EBE4DE',
-  borderStrong: '#D6CEC8',
-  success: '#2D8A56',
-  fresh: '#34A853',
-  warning: '#E89B1A',
-  error: '#D33F3F',
+  bgSubtle: '#F9FAFB',        // Near-white section bg
+  bgMuted: '#F3F4F6',         // Slightly darker than subtle
+
+  accent: '#F59E0B',          // Amber for discount chips
+  accentLight: '#FCD34D',
+  accentDark: '#B45309',
+  onAccent: '#78350F',
+
+  text: '#111827',            // Near-black for strong contrast
+  textMuted: '#6B7280',
+  textSubtle: '#9CA3AF',
+
+  border: '#E5E7EB',
+  borderStrong: '#D1D5DB',
+
+  success: '#16A34A',
+  fresh: '#16A34A',
+  warning: '#F59E0B',
+  error: '#B91C1C',
 };
 
 export const spacing = {
@@ -49,17 +62,24 @@ export const font = {
 
 export const shadow = {
   sm: {
-    shadowColor: '#2E241F',
-    shadowOpacity: 0.06,
-    shadowRadius: 8,
+    shadowColor: '#111827',
+    shadowOpacity: 0.05,
+    shadowRadius: 6,
     shadowOffset: { width: 0, height: 2 },
     elevation: 2,
   },
   md: {
-    shadowColor: '#2E241F',
-    shadowOpacity: 0.1,
-    shadowRadius: 14,
-    shadowOffset: { width: 0, height: 6 },
+    shadowColor: '#111827',
+    shadowOpacity: 0.08,
+    shadowRadius: 12,
+    shadowOffset: { width: 0, height: 4 },
     elevation: 4,
+  },
+  lg: {
+    shadowColor: '#111827',
+    shadowOpacity: 0.12,
+    shadowRadius: 20,
+    shadowOffset: { width: 0, height: 8 },
+    elevation: 8,
   },
 };

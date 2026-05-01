@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { View, Text, StyleSheet, ScrollView, TouchableOpacity, ActivityIndicator, Platform } from 'react-native';
+import { View, Text, StyleSheet, ScrollView, TouchableOpacity, ActivityIndicator, Platform, Image } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { useLocalSearchParams, useRouter } from 'expo-router';
@@ -55,7 +55,11 @@ export default function ProductDetail() {
         {/* Hero */}
         <View style={styles.hero}>
           <View style={styles.heroCircle}>
-            <MaterialCommunityIcons name={p.icon as any} size={120} color={colors.primary} />
+            {p.image_url ? (
+              <Image source={{ uri: p.image_url }} style={styles.heroImg} />
+            ) : (
+              <MaterialCommunityIcons name={p.icon as any} size={120} color={colors.primary} />
+            )}
           </View>
           <View style={styles.badgeRow}>
             {p.fresh_today && (
@@ -183,7 +187,8 @@ const styles = StyleSheet.create({
   iconBtn: { width: 40, height: 40, borderRadius: 20, backgroundColor: colors.bgPaper, alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: colors.border },
   headerTitle: { fontSize: 16, fontWeight: '800', color: colors.text },
   hero: { alignItems: 'center', paddingVertical: 16 },
-  heroCircle: { width: 220, height: 220, borderRadius: 110, backgroundColor: colors.bgSubtle, alignItems: 'center', justifyContent: 'center' },
+  heroCircle: { width: 220, height: 220, borderRadius: 110, backgroundColor: colors.bgSubtle, alignItems: 'center', justifyContent: 'center', overflow: 'hidden' },
+  heroImg: { width: '100%', height: '100%' },
   badgeRow: { flexDirection: 'row', gap: 8, marginTop: 14 },
   badge: { flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: 10, paddingVertical: 5, borderRadius: 12 },
   badgeText: { fontSize: 11, fontWeight: '800', color: '#FFF' },
