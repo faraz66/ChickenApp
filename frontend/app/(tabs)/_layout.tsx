@@ -61,7 +61,6 @@ export default function TabsLayout() {
         name="profile"
         options={{
           href: null,
-          tabBarButton: () => null,
         }}
       />
     </Tabs>
