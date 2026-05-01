@@ -1,5 +1,5 @@
-import React, { useState } from 'react';
-import { View, Text, StyleSheet, ScrollView, TouchableOpacity, TextInput, ActivityIndicator, Alert, KeyboardAvoidingView, Platform } from 'react-native';
+import React, { useEffect, useState } from 'react';
+import { View, Text, StyleSheet, ScrollView, TouchableOpacity, TextInput, ActivityIndicator, KeyboardAvoidingView, Platform } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { useLocalSearchParams, useRouter } from 'expo-router';
@@ -10,7 +10,7 @@ import { useAuth, useCart, useI18n, formatINR } from '../src/store';
 export default function Checkout() {
   const params = useLocalSearchParams<{ subtotal: string; discount: string; deliveryFee: string; total: string; coupon?: string; slot: string }>();
   const router = useRouter();
-  const { user } = useAuth();
+  const { user, ready } = useAuth();
   const { items, clear } = useCart();
   const { t } = useI18n();
 
@@ -21,6 +21,22 @@ export default function Checkout() {
   });
   const [pay, setPay] = useState<'UPI' | 'CARD' | 'COD'>('UPI');
   const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string>('');
+
+  // Keep form in sync with user once AsyncStorage hydrates
+  useEffect(() => {
+    if (user) {
+      setForm((p) => ({
+        ...p,
+        full_name: p.full_name || user.name || 'Mumbai User',
+        mobile: p.mobile || user.mobile || '',
+      }));
+    }
+  }, [user]);
+
+  useEffect(() => {
+    if (ready && !user) router.replace('/auth/login');
+  }, [ready, user, router]);
 
   const subtotal = Number(params.subtotal || 0);
   const discount = Number(params.discount || 0);
@@ -28,11 +44,20 @@ export default function Checkout() {
   const total = Number(params.total || 0);
 
   async function place() {
-    if (!form.flat || !form.building || !form.pincode) {
-      Alert.alert('Address incomplete', 'Please fill flat, building and pincode');
+    setError('');
+    if (!form.flat.trim() || !form.building.trim() || !form.pincode.trim()) {
+      setError('Please fill Flat, Building and Pincode to continue');
       return;
     }
-    if (!user) return;
+    if (!user) {
+      setError('Please log in again to place this order');
+      router.replace('/auth/login');
+      return;
+    }
+    if (items.length === 0) {
+      setError('Your cart is empty');
+      return;
+    }
     setLoading(true);
     try {
       const order = await api.createOrder({
@@ -47,7 +72,7 @@ export default function Checkout() {
       clear();
       router.replace({ pathname: '/order/[id]', params: { id: order.id, fresh: '1' } } as any);
     } catch (e: any) {
-      Alert.alert('Error', e.message || 'Failed to place order');
+      setError(e.message || 'Failed to place order. Please try again.');
     }
     setLoading(false);
   }
@@ -118,6 +143,13 @@ export default function Checkout() {
             <View style={styles.sep} />
             <Row label={t('total')} value={formatINR(total)} bold />
           </View>
+
+          {!!error && (
+            <View style={styles.errorBox} testID="checkout-error">
+              <MaterialCommunityIcons name="alert-circle-outline" size={16} color={colors.error} />
+              <Text style={styles.errorText}>{error}</Text>
+            </View>
+          )}
         </ScrollView>
       </KeyboardAvoidingView>
 
@@ -160,4 +192,6 @@ const styles = StyleSheet.create({
   footer: { position: 'absolute', bottom: 0, left: 0, right: 0, padding: 16, paddingBottom: 24, backgroundColor: colors.bgPaper, borderTopWidth: 1, borderTopColor: colors.border, ...shadow.md },
   cta: { flexDirection: 'row', gap: 8, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.primary, paddingVertical: 16, borderRadius: radii.xl },
   ctaText: { color: '#FFF', fontWeight: '800', fontSize: 15 },
+  errorBox: { flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 12, padding: 12, backgroundColor: '#FDECEC', borderRadius: radii.md, borderWidth: 1, borderColor: colors.error },
+  errorText: { flex: 1, color: colors.error, fontSize: 13, fontWeight: '600' },
 });

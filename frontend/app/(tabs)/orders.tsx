@@ -17,7 +17,7 @@ export default function Orders() {
   const [refreshing, setRefreshing] = useState(false);
 
   const load = useCallback(async () => {
-    if (!user) return;
+    if (!user) { setLoading(false); return; }
     try {
       const data = await api.listOrders(user.id);
       setOrders(data);
