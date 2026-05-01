@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { View, Text, StyleSheet, ScrollView, TouchableOpacity, FlatList, ActivityIndicator } from 'react-native';
+import { View, Text, StyleSheet, ScrollView, TouchableOpacity, FlatList, ActivityIndicator, Image } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { useLocalSearchParams, useRouter } from 'expo-router';
@@ -98,7 +98,11 @@ export default function Products() {
               onPress={() => router.push({ pathname: '/product/[id]', params: { id: p.id } } as any)}
             >
               <View style={styles.prodIconWrap}>
-                <MaterialCommunityIcons name={p.icon as any} size={44} color={colors.primary} />
+                {p.image_url ? (
+                  <Image source={{ uri: p.image_url }} style={styles.prodImg} />
+                ) : (
+                  <MaterialCommunityIcons name={p.icon as any} size={44} color={colors.primary} />
+                )}
                 {p.fresh_today && (
                   <View style={styles.freshPill}>
                     <MaterialCommunityIcons name="leaf" size={10} color="#FFF" />
@@ -137,7 +141,8 @@ const styles = StyleSheet.create({
   filterChipActive: { backgroundColor: colors.primary, borderColor: colors.primary },
   filterText: { fontSize: 11, fontWeight: '700', color: colors.text },
   prodCard: { flex: 1, margin: 4, backgroundColor: colors.bgPaper, borderRadius: radii.md, padding: 10, borderWidth: 1, borderColor: colors.border },
-  prodIconWrap: { backgroundColor: colors.bgSubtle, borderRadius: radii.md, padding: 18, alignItems: 'center', justifyContent: 'center', height: 110, marginBottom: 8, position: 'relative' },
+  prodIconWrap: { backgroundColor: colors.bgSubtle, borderRadius: radii.md, padding: 18, alignItems: 'center', justifyContent: 'center', height: 110, marginBottom: 8, position: 'relative', overflow: 'hidden' },
+  prodImg: { width: '100%', height: '100%', position: 'absolute', borderRadius: radii.sm },
   freshPill: { position: 'absolute', top: 6, left: 6, flexDirection: 'row', alignItems: 'center', gap: 2, backgroundColor: colors.fresh, paddingHorizontal: 6, paddingVertical: 2, borderRadius: 6 },
   freshPillText: { color: '#FFF', fontSize: 9, fontWeight: '800' },
   prodName: { fontSize: 13, fontWeight: '700', color: colors.text, minHeight: 34 },

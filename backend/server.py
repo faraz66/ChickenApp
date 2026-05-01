@@ -288,6 +288,33 @@ async def seed_db():
         await db.categories.insert_many([{**c} for c in SEED_CATEGORIES])
     if await db.coupons.count_documents({}) == 0:
         await db.coupons.insert_many([{**c} for c in SEED_COUPONS])
+
+    # Migration: add image_url to products that don't have it
+    product_images = {
+        "p-whole-1": "https://images.unsplash.com/photo-1587593810167-a84920ea0781?w=800&q=80",
+        "p-whole-2": "https://images.unsplash.com/photo-1599487488170-d11ec9c172f0?w=800&q=80",
+        "p-breast-1": "https://images.unsplash.com/photo-1604503468506-a8da13d82791?w=800&q=80",
+        "p-breast-2": "https://images.unsplash.com/photo-1532550907401-a500c9a57435?w=800&q=80",
+        "p-legs-1": "https://images.unsplash.com/photo-1626082927389-6cd097cee6a6?w=800&q=80",
+        "p-legs-2": "https://images.unsplash.com/photo-1603360946369-dc9bb6258143?w=800&q=80",
+        "p-mince-1": "https://images.unsplash.com/photo-1529692236671-f1f6cf9683ba?w=800&q=80",
+        "p-mince-2": "https://images.unsplash.com/photo-1603133872878-684f208fb84b?w=800&q=80",
+        "p-liver-1": "https://images.unsplash.com/photo-1606728035253-49e8a23146de?w=800&q=80",
+        "p-curry-1": "https://images.unsplash.com/photo-1600891964092-4316c288032e?w=800&q=80",
+    }
+    for pid, url in product_images.items():
+        await db.products.update_one({"id": pid}, {"$set": {"image_url": url}})
+
+    # Add images to butchers
+    butcher_images = {
+        "but-1": "https://images.unsplash.com/photo-1542528180-a1208c5169a5?w=400&q=80",
+        "but-2": "https://images.unsplash.com/photo-1604908176997-125f25cc6f3d?w=400&q=80",
+        "but-3": "https://images.unsplash.com/photo-1548502632-1e2a4e234c85?w=400&q=80",
+        "but-4": "https://images.unsplash.com/photo-1558030006-450675393462?w=400&q=80",
+    }
+    for bid, url in butcher_images.items():
+        await db.butchers.update_one({"id": bid}, {"$set": {"image_url": url}})
+
     logger.info("Seed complete.")
 
 
