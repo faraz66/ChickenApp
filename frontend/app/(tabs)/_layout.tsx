@@ -1,7 +1,7 @@
 import React from 'react';
 import { Tabs } from 'expo-router';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
-import { View, Text, StyleSheet } from 'react-native';
+import { View, Text, StyleSheet, Platform } from 'react-native';
 import { colors } from '../../src/theme';
 import { useCart } from '../../src/store';
 
@@ -29,8 +29,8 @@ export default function TabsLayout() {
         tabBarStyle: {
           backgroundColor: colors.bgPaper,
           borderTopColor: colors.border,
-          height: 64,
-          paddingBottom: 8,
+          height: Platform.OS === 'ios' ? 88 : 64,
+          paddingBottom: Platform.OS === 'ios' ? 28 : 8,
           paddingTop: 8,
         },
         tabBarLabelStyle: { fontSize: 11, fontWeight: '600' },
@@ -41,6 +41,13 @@ export default function TabsLayout() {
         options={{
           title: 'Home',
           tabBarIcon: ({ color, size }) => <MaterialCommunityIcons name="home-variant-outline" size={size} color={color} />,
+        }}
+      />
+      <Tabs.Screen
+        name="shop"
+        options={{
+          title: 'Shop',
+          tabBarIcon: ({ color, size }) => <MaterialCommunityIcons name="store-outline" size={size} color={color} />,
         }}
       />
       <Tabs.Screen

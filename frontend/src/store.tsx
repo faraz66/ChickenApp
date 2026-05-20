@@ -1,6 +1,7 @@
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { strings, Lang, StringKey } from './i18n';
+import { api } from './api';
 
 // ---------- Auth ----------
 export type User = {
@@ -119,11 +120,17 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
       }
       return [...prev, item];
     });
-  }, []);
+    if (user) {
+      api.addToCart(user.id, { product_id: item.product_id, weight_g: item.weight_g, quantity: item.quantity }).catch(() => {});
+    }
+  }, [user]);
 
   const remove = useCallback((product_id: string, weight_g: number) => {
     setItems((prev) => prev.filter((x) => !(x.product_id === product_id && x.weight_g === weight_g)));
-  }, []);
+    if (user) {
+      api.deleteCartItem(user.id, product_id).catch(() => {});
+    }
+  }, [user]);
 
   const updateQty = useCallback((product_id: string, weight_g: number, qty: number) => {
     setItems((prev) =>
@@ -133,9 +140,18 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
         )
         .filter((x) => x.quantity > 0)
     );
-  }, []);
+    if (user) {
+      if (qty <= 0) api.deleteCartItem(user.id, product_id).catch(() => {});
+      else api.updateCartItem(user.id, product_id, qty).catch(() => {});
+    }
+  }, [user]);
 
-  const clear = useCallback(() => setItems([]), []);
+  const clear = useCallback(() => {
+    setItems([]);
+    if (user) {
+      api.clearCart(user.id).catch(() => {});
+    }
+  }, [user]);
 
   const subtotal = useMemo(
     () => items.reduce((s, it) => s + Math.round((it.price_per_kg * it.weight_g) / 1000) * it.quantity, 0),

@@ -204,6 +204,42 @@ class ProductPriceIn(BaseModel):
     price_per_kg: int
 
 
+class AddressCreateIn(Address):
+    is_default: bool = False
+
+
+class AddressOut(Address):
+    id: str
+    is_default: bool = False
+
+
+class FavoriteIn(BaseModel):
+    product_id: str
+
+
+class PushTokenIn(BaseModel):
+    token: str
+
+
+class ReviewCreateIn(BaseModel):
+    product_id: str
+    rating: int = Field(..., ge=1, le=5)
+    comment: str
+
+
+class TicketCreateIn(BaseModel):
+    subject: str
+    description: str
+
+
+class CartUpdateIn(BaseModel):
+    quantity: int
+
+
+class PaymentCreateIn(BaseModel):
+    amount: int
+
+
 # ---------- Seed Data ----------
 SEED_LOCALITIES = [
     {"id": "loc-bandra", "name": "Bandra West", "city": "Mumbai", "pincode": "400050"},
@@ -554,6 +590,151 @@ async def advance_order(order_id: str):
     next_status = seq[min(idx + 1, len(seq) - 1)]
     await db.orders.update_one({"id": order_id}, {"$set": {"status": next_status}})
     return {"status": next_status}
+
+
+# ---------- Addresses ----------
+@api_router.get("/users/{user_id}/addresses", response_model=List[AddressOut])
+async def get_addresses(user_id: str):
+    docs = await db.addresses.find({"user_id": user_id}, {"_id": 0}).to_list(100)
+    return docs
+
+
+@api_router.post("/users/{user_id}/addresses", response_model=AddressOut)
+async def add_address(user_id: str, data: AddressCreateIn):
+    addr_id = new_id()
+    doc = {"id": addr_id, "user_id": user_id, **data.dict()}
+    await db.addresses.insert_one(doc)
+    return AddressOut(**doc)
+
+
+@api_router.delete("/users/{user_id}/addresses/{address_id}")
+async def delete_address(user_id: str, address_id: str):
+    res = await db.addresses.delete_one({"user_id": user_id, "id": address_id})
+    if res.deleted_count == 0:
+        raise HTTPException(404, "Address not found")
+    return {"success": True}
+
+
+# ---------- Favorites ----------
+@api_router.get("/users/{user_id}/favorites")
+async def get_favorites(user_id: str):
+    docs = await db.favorites.find({"user_id": user_id}, {"_id": 0}).to_list(500)
+    return [d["product_id"] for d in docs]
+
+
+@api_router.post("/users/{user_id}/favorites")
+async def add_favorite(user_id: str, data: FavoriteIn):
+    await db.favorites.update_one(
+        {"user_id": user_id, "product_id": data.product_id},
+        {"$set": {"user_id": user_id, "product_id": data.product_id}},
+        upsert=True
+    )
+    return {"success": True}
+
+
+@api_router.delete("/users/{user_id}/favorites/{product_id}")
+async def remove_favorite(user_id: str, product_id: str):
+    await db.favorites.delete_one({"user_id": user_id, "product_id": product_id})
+    return {"success": True}
+
+
+# ---------- Cart ----------
+@api_router.get("/users/{user_id}/cart")
+async def get_cart(user_id: str):
+    docs = await db.cart.find({"user_id": user_id}, {"_id": 0}).to_list(100)
+    return docs
+
+
+@api_router.post("/users/{user_id}/cart")
+async def add_to_cart(user_id: str, data: CartItemIn):
+    doc = await db.cart.find_one({"user_id": user_id, "product_id": data.product_id})
+    if doc:
+        new_qty = doc["quantity"] + data.quantity
+        await db.cart.update_one({"user_id": user_id, "product_id": data.product_id}, {"$set": {"quantity": new_qty, "weight_g": data.weight_g}})
+    else:
+        await db.cart.insert_one({"user_id": user_id, **data.dict()})
+    return {"success": True}
+
+
+@api_router.put("/users/{user_id}/cart/{product_id}")
+async def update_cart_item(user_id: str, product_id: str, data: CartUpdateIn):
+    if data.quantity <= 0:
+        await db.cart.delete_one({"user_id": user_id, "product_id": product_id})
+    else:
+        await db.cart.update_one({"user_id": user_id, "product_id": product_id}, {"$set": {"quantity": data.quantity}})
+    return {"success": True}
+
+
+@api_router.delete("/users/{user_id}/cart/clear")
+async def clear_cart(user_id: str):
+    await db.cart.delete_many({"user_id": user_id})
+    return {"success": True}
+
+
+@api_router.delete("/users/{user_id}/cart/{product_id}")
+async def delete_cart_item(user_id: str, product_id: str):
+    await db.cart.delete_one({"user_id": user_id, "product_id": product_id})
+    return {"success": True}
+
+
+# ---------- Payments (Mock) ----------
+@api_router.post("/payments/create-order")
+async def create_payment_order(data: PaymentCreateIn):
+    return {"payment_order_id": "pay_" + new_id(), "amount": data.amount, "currency": "INR"}
+
+
+@api_router.post("/payments/verify")
+async def verify_payment(payment_id: str, order_id: str):
+    await db.orders.update_one({"id": order_id}, {"$set": {"payment_status": "PAID"}})
+    return {"success": True, "message": "Payment verified"}
+
+
+# ---------- Reviews ----------
+@api_router.post("/orders/{order_id}/reviews")
+async def submit_review(order_id: str, data: ReviewCreateIn):
+    doc = {"id": new_id(), "order_id": order_id, "created_at": now_iso(), **data.dict()}
+    await db.reviews.insert_one(doc)
+    return {"success": True, "review_id": doc["id"]}
+
+
+# ---------- Tracking & Support ----------
+@api_router.get("/orders/{order_id}/tracking")
+async def get_tracking(order_id: str):
+    return {
+        "order_id": order_id,
+        "lat": 19.0596,
+        "lng": 72.8295,
+        "status": "ON_WAY",
+        "eta_minutes": 15
+    }
+
+
+@api_router.post("/support/tickets")
+async def create_ticket(user_id: str, data: TicketCreateIn):
+    doc = {"id": new_id(), "user_id": user_id, "status": "OPEN", "created_at": now_iso(), **data.dict()}
+    await db.tickets.insert_one(doc)
+    return {"success": True, "ticket_id": doc["id"]}
+
+
+@api_router.get("/support/faqs")
+async def get_faqs():
+    return [
+        {"id": "faq1", "question": "How long does delivery take?", "answer": "Usually 30-45 mins."},
+        {"id": "faq2", "question": "Is the chicken Halal?", "answer": "Yes, all our meat is 100% Halal certified."}
+    ]
+
+
+@api_router.post("/users/{user_id}/push-token")
+async def save_push_token(user_id: str, data: PushTokenIn):
+    await db.users.update_one({"id": user_id}, {"$set": {"push_token": data.token}})
+    return {"success": True}
+
+
+@api_router.get("/users/{user_id}/notifications")
+async def get_notifications(user_id: str):
+    return [
+        {"id": "n1", "title": "Welcome!", "message": "Thanks for joining ChickenBazaar.", "created_at": now_iso()}
+    ]
 
 
 # ---------- Admin ----------

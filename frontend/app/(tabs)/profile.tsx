@@ -13,6 +13,9 @@ export default function Profile() {
 
   const items = [
     { icon: 'receipt-text-outline', label: t('pastOrders'), to: '/(tabs)/orders' },
+    { icon: 'map-marker-outline', label: 'My Addresses', action: () => router.push('/addresses' as any) },
+    { icon: 'heart-outline', label: 'Favorites', action: () => router.push('/favorites' as any) },
+    { icon: 'bell-outline', label: 'Notifications', action: () => router.push('/notifications' as any) },
     { icon: 'calendar-refresh-outline', label: t('subscription'), action: () => Alert.alert('Subscription', 'Weekly subscription: save 15% on chicken delivered every Saturday. Coming soon!') },
     { icon: 'whatsapp', label: t('support'), action: () => Linking.openURL('https://wa.me/919999999999?text=Hi%20ChickenBazaar%20Support') },
     { icon: 'share-variant', label: t('shareWa'), action: () => Linking.openURL('whatsapp://send?text=Get fresh chicken delivered in hours! Try ChickenBazaar — use my code FRESH20 for 20% off 🍗 https://chickenbazaar.example') },

@@ -42,4 +42,35 @@ export const api = {
   adminUpdatePrice: (id: string, price_per_kg: number) =>
     req(`/admin/products/${id}/price`, { method: 'PATCH', body: JSON.stringify({ price_per_kg }) }),
   adminFreshAll: (fresh: boolean) => req(`/admin/fresh-stock/toggle-all?fresh=${fresh}`, { method: 'POST' }),
+
+  // ---------- Cart ----------
+  getCart: (userId: string) => req(`/users/${userId}/cart`),
+  addToCart: (userId: string, body: any) => req(`/users/${userId}/cart`, { method: 'POST', body: JSON.stringify(body) }),
+  updateCartItem: (userId: string, productId: string, quantity: number) => req(`/users/${userId}/cart/${productId}`, { method: 'PUT', body: JSON.stringify({ quantity }) }),
+  deleteCartItem: (userId: string, productId: string) => req(`/users/${userId}/cart/${productId}`, { method: 'DELETE' }),
+  clearCart: (userId: string) => req(`/users/${userId}/cart/clear`, { method: 'DELETE' }),
+
+  // ---------- Addresses ----------
+  getAddresses: (userId: string) => req(`/users/${userId}/addresses`),
+  addAddress: (userId: string, body: any) => req(`/users/${userId}/addresses`, { method: 'POST', body: JSON.stringify(body) }),
+  deleteAddress: (userId: string, addressId: string) => req(`/users/${userId}/addresses/${addressId}`, { method: 'DELETE' }),
+
+  // ---------- Favorites ----------
+  getFavorites: (userId: string) => req(`/users/${userId}/favorites`),
+  addFavorite: (userId: string, productId: string) => req(`/users/${userId}/favorites`, { method: 'POST', body: JSON.stringify({ product_id: productId }) }),
+  removeFavorite: (userId: string, productId: string) => req(`/users/${userId}/favorites/${productId}`, { method: 'DELETE' }),
+
+  // ---------- Payments ----------
+  createPaymentOrder: (amount: number) => req('/payments/create-order', { method: 'POST', body: JSON.stringify({ amount }) }),
+  verifyPayment: (paymentId: string, orderId: string) => req(`/payments/verify?payment_id=${paymentId}&order_id=${orderId}`, { method: 'POST' }),
+
+  // ---------- Reviews ----------
+  submitReview: (orderId: string, body: any) => req(`/orders/${orderId}/reviews`, { method: 'POST', body: JSON.stringify(body) }),
+
+  // ---------- Tracking & Support ----------
+  getTracking: (orderId: string) => req(`/orders/${orderId}/tracking`),
+  createTicket: (userId: string, body: any) => req(`/support/tickets?user_id=${userId}`, { method: 'POST', body: JSON.stringify(body) }),
+  getFaqs: () => req('/support/faqs'),
+  savePushToken: (userId: string, token: string) => req(`/users/${userId}/push-token`, { method: 'POST', body: JSON.stringify({ token }) }),
+  getNotifications: (userId: string) => req(`/users/${userId}/notifications`),
 };

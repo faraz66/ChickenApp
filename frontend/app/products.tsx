@@ -1,8 +1,9 @@
-import React, { useEffect, useState } from 'react';
-import { View, Text, StyleSheet, ScrollView, TouchableOpacity, FlatList, ActivityIndicator, Image, TextInput } from 'react-native';
+import React, { useEffect, useState, useRef } from 'react';
+import { View, Text, StyleSheet, ScrollView, TouchableOpacity, FlatList, ActivityIndicator, Image, TextInput, Animated, Easing } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { useLocalSearchParams, useRouter } from 'expo-router';
+import { Audio } from 'expo-av';
 import { colors, radii, shadow } from '../src/theme';
 import { api } from '../src/api';
 import { useI18n, formatINR } from '../src/store';
@@ -16,7 +17,7 @@ const SORT_LABELS: Record<string, string> = {
 };
 
 export default function Products() {
-  const params = useLocalSearchParams<{ category_id?: string }>();
+  const params = useLocalSearchParams<{ category_id?: string; search?: string }>();
   const router = useRouter();
   const { t, lang } = useI18n();
   const [categoryId, setCategoryId] = useState<string | undefined>(params.category_id);
@@ -25,9 +26,49 @@ export default function Products() {
   const [cats, setCats] = useState<any[]>([]);
   const [products, setProducts] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
-  const [search, setSearch] = useState('');
+  const [search, setSearch] = useState(params.search || '');
+  const scaleAnim = useRef(new Animated.Value(1)).current;
 
-  useEffect(() => { api.getCategories().then(setCats).catch(() => {}); }, []);
+  useEffect(() => {
+    let anim: Animated.CompositeAnimation;
+    let soundObj: Audio.Sound | null = null;
+
+    async function playSound() {
+      try {
+        const { sound } = await Audio.Sound.createAsync(
+          require('../assets/audio/stefan_grace-rooster-233738.mp3')
+        );
+        soundObj = sound;
+        sound.setOnPlaybackStatusUpdate((status) => {
+          if (status.isLoaded && status.didJustFinish) {
+            sound.unloadAsync();
+          }
+        });
+        await sound.playAsync();
+      } catch (e) {
+        console.log('Sound error', e);
+      }
+    }
+
+    if (loading) {
+      playSound();
+      anim = Animated.loop(
+        Animated.sequence([
+          Animated.timing(scaleAnim, { toValue: 1.2, duration: 400, useNativeDriver: true, easing: Easing.inOut(Easing.ease) }),
+          Animated.timing(scaleAnim, { toValue: 1, duration: 400, useNativeDriver: true, easing: Easing.inOut(Easing.ease) })
+        ])
+      );
+      anim.start();
+    } else {
+      scaleAnim.setValue(1);
+    }
+
+    return () => {
+      anim?.stop();
+    };
+  }, [loading]);
+
+  useEffect(() => { api.getCategories().then(setCats).catch(() => { }); }, []);
 
   useEffect(() => {
     setLoading(true);
@@ -79,175 +120,188 @@ export default function Products() {
         )}
       </View>
 
-      {/* Category strip (horizontal scroll, fixed small height) */}
-      <View style={styles.catBar}>
-        <ScrollView
-          horizontal
-          showsHorizontalScrollIndicator={false}
-          contentContainerStyle={{ paddingHorizontal: 12, gap: 8, alignItems: 'center' }}
-        >
-          <TouchableOpacity
-            testID="filter-cat-all"
-            style={[styles.catPill, !categoryId && styles.catPillActive]}
-            onPress={() => setCategoryId(undefined)}
-          >
-            <MaterialCommunityIcons name="apps" size={14} color={!categoryId ? '#FFF' : colors.text} />
-            <Text style={[styles.catText, !categoryId && { color: '#FFF' }]}>All</Text>
-          </TouchableOpacity>
-          {cats.map((item) => {
-            const active = categoryId === item.id;
-            return (
-              <TouchableOpacity
-                key={item.id}
-                testID={`filter-cat-${item.id}`}
-                style={[styles.catPill, active && styles.catPillActive]}
-                onPress={() => setCategoryId(item.id)}
-              >
-                <MaterialCommunityIcons name={item.icon as any} size={14} color={active ? '#FFF' : colors.primary} />
-                <Text style={[styles.catText, active && { color: '#FFF' }]}>
-                  {lang === 'hi' ? item.name_hi : item.name_en}
-                </Text>
-              </TouchableOpacity>
-            );
-          })}
-        </ScrollView>
-      </View>
-
-      {/* Sort / filter row */}
-      <View style={styles.filterBar}>
-        <ScrollView
-          horizontal
-          showsHorizontalScrollIndicator={false}
-          contentContainerStyle={{ gap: 8, paddingHorizontal: 16, alignItems: 'center' }}
-        >
-          <TouchableOpacity
-            testID="fresh-toggle"
-            style={[styles.chip, freshOnly && styles.chipActive]}
-            onPress={() => setFreshOnly((v) => !v)}
-          >
-            <MaterialCommunityIcons name="leaf" size={13} color={freshOnly ? '#FFF' : colors.fresh} />
-            <Text style={[styles.chipText, freshOnly && { color: '#FFF' }]}>Fresh Today</Text>
-          </TouchableOpacity>
-
-          <TouchableOpacity
-            testID="sort-rating"
-            style={[styles.chip, sort === 'rating' && styles.chipActive]}
-            onPress={() => setSort(sort === 'rating' ? undefined : 'rating')}
-          >
-            <MaterialCommunityIcons name="star" size={13} color={sort === 'rating' ? '#FFF' : colors.accent} />
-            <Text style={[styles.chipText, sort === 'rating' && { color: '#FFF' }]}>Top Rated</Text>
-          </TouchableOpacity>
-
-          <TouchableOpacity
-            testID="sort-price-asc"
-            style={[styles.chip, sort === 'price_asc' && styles.chipActive]}
-            onPress={() => setSort(sort === 'price_asc' ? undefined : 'price_asc')}
-          >
-            <MaterialCommunityIcons name="arrow-up" size={13} color={sort === 'price_asc' ? '#FFF' : colors.primary} />
-            <Text style={[styles.chipText, sort === 'price_asc' && { color: '#FFF' }]}>Price ↑</Text>
-          </TouchableOpacity>
-
-          <TouchableOpacity
-            testID="sort-price-desc"
-            style={[styles.chip, sort === 'price_desc' && styles.chipActive]}
-            onPress={() => setSort(sort === 'price_desc' ? undefined : 'price_desc')}
-          >
-            <MaterialCommunityIcons name="arrow-down" size={13} color={sort === 'price_desc' ? '#FFF' : colors.primary} />
-            <Text style={[styles.chipText, sort === 'price_desc' && { color: '#FFF' }]}>Price ↓</Text>
-          </TouchableOpacity>
-
-          {activeFilterCount > 0 && (
-            <TouchableOpacity testID="clear-filters" style={styles.clearBtn} onPress={clearFilters}>
-              <MaterialCommunityIcons name="close" size={12} color={colors.error} />
-              <Text style={styles.clearText}>Clear ({activeFilterCount})</Text>
-            </TouchableOpacity>
-          )}
-        </ScrollView>
-      </View>
-
-      {/* Results count */}
-      <View style={styles.resultsRow}>
-        <Text style={styles.resultsText}>
-          {loading ? 'Loading...' : `${products.length} product${products.length !== 1 ? 's' : ''}`}
-          {categoryId && cats.find((c) => c.id === categoryId) && ` · ${cats.find((c) => c.id === categoryId).name_en}`}
-        </Text>
-      </View>
-
-      {/* Grid */}
       {loading ? (
-        <ActivityIndicator color={colors.primary} style={{ marginTop: 40 }} />
+        <View style={styles.creativeLoader}>
+          <View style={styles.loaderWrapper}>
+            <View style={styles.chickenInner}>
+              <Animated.Image 
+                source={require('../assets/images/real-white-chicken.png')}
+                style={{ width: 60, height: 60, transform: [{ scale: scaleAnim }] }}
+                resizeMode="contain"
+              />
+            </View>
+          </View>
+          <Text style={styles.loaderText}>Fetching fresh cuts...</Text>
+        </View>
       ) : (
-        <FlatList
-          data={products}
-          keyExtractor={(p) => p.id}
-          numColumns={2}
-          contentContainerStyle={{ paddingHorizontal: 8, paddingBottom: 24 }}
-          columnWrapperStyle={{ gap: 8 }}
-          ItemSeparatorComponent={() => <View style={{ height: 8 }} />}
-          renderItem={({ item: p }) => (
-            <TouchableOpacity
-              testID={`list-product-${p.id}`}
-              style={styles.prodCard}
-              onPress={() => router.push({ pathname: '/product/[id]', params: { id: p.id } } as any)}
-              activeOpacity={0.85}
+        <>
+          {/* Category strip (horizontal scroll, fixed small height) */}
+          <View style={styles.catBar}>
+            <ScrollView
+              horizontal
+              showsHorizontalScrollIndicator={false}
+              contentContainerStyle={{ paddingHorizontal: 12, gap: 8, alignItems: 'center' }}
             >
-              <View style={styles.prodImgWrap}>
-                {p.image_url ? (
-                  <Image source={{ uri: p.image_url }} style={styles.prodImg} />
-                ) : (
-                  <View style={styles.prodFallback}>
-                    <MaterialCommunityIcons name={p.icon as any} size={44} color={colors.primary} />
-                  </View>
-                )}
-                {p.fresh_today && (
-                  <View style={styles.freshPill}>
-                    <MaterialCommunityIcons name="leaf" size={10} color="#FFF" />
-                    <Text style={styles.freshPillText}>FRESH</Text>
-                  </View>
-                )}
-                {p.mrp_per_kg > p.price_per_kg && (
-                  <View style={styles.discChip}>
-                    <Text style={styles.discText}>
-                      {Math.round((1 - p.price_per_kg / p.mrp_per_kg) * 100)}% OFF
+              <TouchableOpacity
+                testID="filter-cat-all"
+                style={[styles.catPill, !categoryId && styles.catPillActive]}
+                onPress={() => setCategoryId(undefined)}
+              >
+                <MaterialCommunityIcons name="apps" size={14} color={!categoryId ? '#FFF' : colors.text} />
+                <Text style={[styles.catText, !categoryId && { color: '#FFF' }]}>All</Text>
+              </TouchableOpacity>
+              {cats.map((item) => {
+                const active = categoryId === item.id;
+                return (
+                  <TouchableOpacity
+                    key={item.id}
+                    testID={`filter-cat-${item.id}`}
+                    style={[styles.catPill, active && styles.catPillActive]}
+                    onPress={() => setCategoryId(item.id)}
+                  >
+                    <MaterialCommunityIcons name={item.icon as any} size={14} color={active ? '#FFF' : colors.primary} />
+                    <Text style={[styles.catText, active && { color: '#FFF' }]}>
+                      {lang === 'hi' ? item.name_hi : item.name_en}
                     </Text>
-                  </View>
-                )}
-              </View>
-              <View style={{ padding: 10 }}>
-                <Text style={styles.prodName} numberOfLines={2}>{lang === 'hi' ? p.name_hi : p.name_en}</Text>
-                <View style={styles.metaRow}>
-                  <MaterialCommunityIcons name="star" size={12} color={colors.accent} />
-                  <Text style={styles.rating}>{p.rating.toFixed(1)}</Text>
-                  <Text style={styles.sold}>· {p.sold_today} sold</Text>
-                </View>
-                <View style={styles.priceRow}>
-                  <Text style={styles.price}>{formatINR(p.price_per_kg)}<Text style={styles.perKg}>/kg</Text></Text>
-                  {p.mrp_per_kg > p.price_per_kg && (
-                    <Text style={styles.mrp}>{formatINR(p.mrp_per_kg)}</Text>
-                  )}
-                </View>
-                <View style={styles.fssaiRow}>
-                  <MaterialCommunityIcons name="shield-check-outline" size={10} color={colors.success} />
-                  <Text style={styles.fssaiText}>FSSAI Certified</Text>
-                </View>
-              </View>
-            </TouchableOpacity>
-          )}
-          ListEmptyComponent={
-            <View style={styles.empty}>
-              <View style={styles.emptyCircle}>
-                <MaterialCommunityIcons name="basket-off-outline" size={56} color={colors.primary} />
-              </View>
-              <Text style={styles.emptyTitle}>No products found</Text>
-              <Text style={styles.emptySub}>Try adjusting your filters or search</Text>
+                  </TouchableOpacity>
+                );
+              })}
+            </ScrollView>
+          </View>
+
+          {/* Sort / filter row */}
+          <View style={styles.filterBar}>
+            <ScrollView
+              horizontal
+              showsHorizontalScrollIndicator={false}
+              contentContainerStyle={{ gap: 8, paddingHorizontal: 16, alignItems: 'center' }}
+            >
+              <TouchableOpacity
+                testID="fresh-toggle"
+                style={[styles.chip, freshOnly && styles.chipActive]}
+                onPress={() => setFreshOnly((v) => !v)}
+              >
+                <MaterialCommunityIcons name="leaf" size={13} color={freshOnly ? '#FFF' : colors.fresh} />
+                <Text style={[styles.chipText, freshOnly && { color: '#FFF' }]}>Fresh Today</Text>
+              </TouchableOpacity>
+
+              <TouchableOpacity
+                testID="sort-rating"
+                style={[styles.chip, sort === 'rating' && styles.chipActive]}
+                onPress={() => setSort(sort === 'rating' ? undefined : 'rating')}
+              >
+                <MaterialCommunityIcons name="star" size={13} color={sort === 'rating' ? '#FFF' : colors.accent} />
+                <Text style={[styles.chipText, sort === 'rating' && { color: '#FFF' }]}>Top Rated</Text>
+              </TouchableOpacity>
+
+              <TouchableOpacity
+                testID="sort-price-asc"
+                style={[styles.chip, sort === 'price_asc' && styles.chipActive]}
+                onPress={() => setSort(sort === 'price_asc' ? undefined : 'price_asc')}
+              >
+                <MaterialCommunityIcons name="arrow-up" size={13} color={sort === 'price_asc' ? '#FFF' : colors.primary} />
+                <Text style={[styles.chipText, sort === 'price_asc' && { color: '#FFF' }]}>Price ↑</Text>
+              </TouchableOpacity>
+
+              <TouchableOpacity
+                testID="sort-price-desc"
+                style={[styles.chip, sort === 'price_desc' && styles.chipActive]}
+                onPress={() => setSort(sort === 'price_desc' ? undefined : 'price_desc')}
+              >
+                <MaterialCommunityIcons name="arrow-down" size={13} color={sort === 'price_desc' ? '#FFF' : colors.primary} />
+                <Text style={[styles.chipText, sort === 'price_desc' && { color: '#FFF' }]}>Price ↓</Text>
+              </TouchableOpacity>
+
               {activeFilterCount > 0 && (
-                <TouchableOpacity style={styles.emptyBtn} onPress={clearFilters}>
-                  <Text style={styles.emptyBtnText}>Clear filters</Text>
+                <TouchableOpacity testID="clear-filters" style={styles.clearBtn} onPress={clearFilters}>
+                  <MaterialCommunityIcons name="close" size={12} color={colors.error} />
+                  <Text style={styles.clearText}>Clear ({activeFilterCount})</Text>
                 </TouchableOpacity>
               )}
-            </View>
-          }
-        />
+            </ScrollView>
+          </View>
+
+          {/* Results count */}
+          <View style={styles.resultsRow}>
+            <Text style={styles.resultsText}>
+              {loading ? 'Loading...' : `${products.length} product${products.length !== 1 ? 's' : ''}`}
+              {categoryId && cats.find((c) => c.id === categoryId) && ` · ${cats.find((c) => c.id === categoryId).name_en}`}
+            </Text>
+          </View>
+
+          {/* Grid */}
+          <FlatList
+            data={products}
+            keyExtractor={(p) => p.id}
+            numColumns={2}
+            contentContainerStyle={{ paddingHorizontal: 8, paddingBottom: 24 }}
+            columnWrapperStyle={{ gap: 8 }}
+            ItemSeparatorComponent={() => <View style={{ height: 8 }} />}
+            renderItem={({ item: p }) => (
+              <TouchableOpacity
+                testID={`list-product-${p.id}`}
+                style={styles.prodCard}
+                onPress={() => router.push({ pathname: '/product/[id]', params: { id: p.id } } as any)}
+                activeOpacity={0.85}
+              >
+                <View style={styles.prodImgWrap}>
+                  {p.image_url ? (
+                    <Image source={{ uri: p.image_url }} style={styles.prodImg} />
+                  ) : (
+                    <View style={styles.prodFallback}>
+                      <MaterialCommunityIcons name={p.icon as any} size={44} color={colors.primary} />
+                    </View>
+                  )}
+                  {p.fresh_today && (
+                    <View style={styles.freshPill}>
+                      <MaterialCommunityIcons name="leaf" size={10} color="#FFF" />
+                      <Text style={styles.freshPillText}>FRESH</Text>
+                    </View>
+                  )}
+                  {p.mrp_per_kg > p.price_per_kg && (
+                    <View style={styles.discChip}>
+                      <Text style={styles.discText}>
+                        {Math.round((1 - p.price_per_kg / p.mrp_per_kg) * 100)}% OFF
+                      </Text>
+                    </View>
+                  )}
+                </View>
+                <View style={{ padding: 10 }}>
+                  <Text style={styles.prodName} numberOfLines={2}>{lang === 'hi' ? p.name_hi : p.name_en}</Text>
+                  <View style={styles.metaRow}>
+                    <MaterialCommunityIcons name="star" size={12} color={colors.accent} />
+                    <Text style={styles.rating}>{p.rating.toFixed(1)}</Text>
+                    <Text style={styles.sold}>· {p.sold_today} sold</Text>
+                  </View>
+                  <View style={styles.priceRow}>
+                    <Text style={styles.price}>{formatINR(p.price_per_kg)}<Text style={styles.perKg}>/kg</Text></Text>
+                    {p.mrp_per_kg > p.price_per_kg && (
+                      <Text style={styles.mrp}>{formatINR(p.mrp_per_kg)}</Text>
+                    )}
+                  </View>
+                  <View style={styles.fssaiRow}>
+                    <MaterialCommunityIcons name="shield-check-outline" size={10} color={colors.success} />
+                    <Text style={styles.fssaiText}>FSSAI Certified</Text>
+                  </View>
+                </View>
+              </TouchableOpacity>
+            )}
+            ListEmptyComponent={
+              <View style={styles.empty}>
+                <View style={styles.emptyCircle}>
+                  <MaterialCommunityIcons name="basket-off-outline" size={56} color={colors.primary} />
+                </View>
+                <Text style={styles.emptyTitle}>No products found</Text>
+                <Text style={styles.emptySub}>Try adjusting your filters or search</Text>
+                {activeFilterCount > 0 && (
+                  <TouchableOpacity style={styles.emptyBtn} onPress={clearFilters}>
+                    <Text style={styles.emptyBtnText}>Clear filters</Text>
+                  </TouchableOpacity>
+                )}
+              </View>
+            }
+          />
+        </>
       )}
     </SafeAreaView>
   );
@@ -302,4 +356,8 @@ const styles = StyleSheet.create({
   emptySub: { color: colors.textMuted, marginTop: 4, textAlign: 'center' },
   emptyBtn: { marginTop: 18, paddingHorizontal: 20, paddingVertical: 10, backgroundColor: colors.primary, borderRadius: radii.full },
   emptyBtnText: { color: '#FFF', fontWeight: '700' },
+  creativeLoader: { flex: 1, alignItems: 'center', justifyContent: 'center', marginTop: 60 },
+  loaderWrapper: { position: 'relative', alignItems: 'center', justifyContent: 'center', width: 90, height: 90 },
+  chickenInner: { position: 'absolute', alignItems: 'center', justifyContent: 'center' },
+  loaderText: { marginTop: 20, fontSize: 16, fontWeight: '800', color: colors.primary },
 });
